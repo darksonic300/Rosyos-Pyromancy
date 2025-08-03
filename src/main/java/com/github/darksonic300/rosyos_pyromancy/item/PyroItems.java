@@ -1,0 +1,39 @@
+package com.github.darksonic300.rosyos_pyromancy.item;
+
+import com.github.darksonic300.rosyos_pyromancy.RosyoPyromancy;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class PyroItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RosyoPyromancy.MODID);
+
+    // GENERAL
+
+    public static DeferredItem<Item> BURNT_REMAINS = ITEMS.registerSimpleItem("burnt_remains");
+    public static DeferredItem<Item> LIT_ASHES = ITEMS.registerSimpleItem("lit_ashes");
+
+
+    // FIRE SCHOOL
+
+    public static DeferredItem<Item> SPARKING_BLADE = ITEMS.register("sparking_blade", () -> new SwordItem(Tiers.IRON, new Item.Properties()));
+    public static DeferredItem<Item> SPARKING_WAND = ITEMS.registerSimpleItem("sparking_wand");
+
+    public static DeferredItem<Item> SCARRED_HELMET = ITEMS.register("scarred_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties()));
+    public static DeferredItem<Item> SCARRED_CHESTPLATE = ITEMS.register("scarred_chestplate", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+    public static DeferredItem<Item> SCARRED_LEGGINGS = ITEMS.register("scarred_leggings", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS, new Item.Properties()));
+    public static DeferredItem<Item> SCARRED_BOOTS = ITEMS.register("scarred_boots", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.BOOTS, new Item.Properties()));
+
+
+    // NETHER SCHOOL
+
+
+
+    // MOLTEN ROCK SCHOOL
+
+
+}
