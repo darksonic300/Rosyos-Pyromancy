@@ -1,6 +1,7 @@
 package com.github.darksonic300.rosyos_pyromancy.item;
 
-import com.github.darksonic300.rosyos_pyromancy.RosyoPyromancy;
+import com.github.darksonic300.rosyos_pyromancy.RosyosPyromancy;
+import com.github.darksonic300.rosyos_pyromancy.item.wand.BaseWandItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
@@ -10,7 +11,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class PyroItems {
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RosyoPyromancy.MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RosyosPyromancy.MODID);
 
     // GENERAL
 
@@ -20,14 +21,13 @@ public class PyroItems {
 
     // FIRE SCHOOL
 
-    public static DeferredItem<Item> SPARKING_BLADE = ITEMS.register("sparking_blade", () -> new SwordItem(Tiers.IRON, new Item.Properties()));
-    public static DeferredItem<Item> SPARKING_WAND = ITEMS.registerSimpleItem("sparking_wand");
+    public static DeferredItem<Item> SPARKING_BLADE = ITEMS.register("sparking_blade", () -> new SwordItem(Tiers.IRON, new Item.Properties().stacksTo(1)));
+    public static DeferredItem<Item> SPARKING_WAND = ITEMS.register("sparking_wand", () -> new BaseWandItem(new Item.Properties().stacksTo(1)));
 
-    public static DeferredItem<Item> SCARRED_HELMET = ITEMS.register("scarred_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties()));
-    public static DeferredItem<Item> SCARRED_CHESTPLATE = ITEMS.register("scarred_chestplate", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE, new Item.Properties()));
-    public static DeferredItem<Item> SCARRED_LEGGINGS = ITEMS.register("scarred_leggings", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS, new Item.Properties()));
-    public static DeferredItem<Item> SCARRED_BOOTS = ITEMS.register("scarred_boots", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.BOOTS, new Item.Properties()));
-
+    public static DeferredItem<Item> SCARRED_HELMET = ITEMS.register("scarred_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties().stacksTo(1)));
+    public static DeferredItem<Item> SCARRED_CHESTPLATE = ITEMS.register("scarred_chestplate", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.CHESTPLATE, new Item.Properties().stacksTo(1)));
+    public static DeferredItem<Item> SCARRED_LEGGINGS = ITEMS.register("scarred_leggings", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.LEGGINGS, new Item.Properties().stacksTo(1)));
+    public static DeferredItem<Item> SCARRED_BOOTS = ITEMS.register("scarred_boots", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.BOOTS, new Item.Properties().stacksTo(1)));
 
     // NETHER SCHOOL
 

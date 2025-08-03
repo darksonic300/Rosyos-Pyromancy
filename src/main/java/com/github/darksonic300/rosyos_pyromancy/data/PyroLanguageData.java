@@ -1,13 +1,13 @@
 package com.github.darksonic300.rosyos_pyromancy.data;
 
-import com.github.darksonic300.rosyos_pyromancy.RosyoPyromancy;
+import com.github.darksonic300.rosyos_pyromancy.RosyosPyromancy;
 import com.github.darksonic300.rosyos_pyromancy.item.PyroItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public class PyroLanguageData extends LanguageProvider {
     public PyroLanguageData(PackOutput output, String locale) {
-        super(output, RosyoPyromancy.MODID, locale);
+        super(output, RosyosPyromancy.MODID, locale);
     }
 
     @Override
@@ -15,6 +15,6 @@ public class PyroLanguageData extends LanguageProvider {
         this.add(PyroItems.BURNT_REMAINS.asItem(), "Burnt Remains");
         this.add(PyroItems.LIT_ASHES.asItem(), "Lit Ashes");
 
-        this.add("itemGroup." + RosyoPyromancy.MODID + ".base", "Rosyo's Pyromancy");
+        this.add("itemGroup." + RosyosPyromancy.MODID + ".base", "Rosyo's Pyromancy");
     }
 }

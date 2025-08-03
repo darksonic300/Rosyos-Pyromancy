@@ -27,13 +27,15 @@ public class PrecisionBurnerBlock extends AbstractFurnaceBlock {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new PrecisionBurnerBlockEntity(pos, state);
+        //return new PrecisionBurnerBlockEntity(pos, state);
+        return null;
     }
 
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide ? null : createTickerHelper(blockEntityType, BlockEntityType.FURNACE, PrecisionBurnerBlockEntity::serverTick);
+        //return level.isClientSide ? null : createTickerHelper(blockEntityType, BlockEntityType.FURNACE, PrecisionBurnerBlockEntity::serverTick);
+        return null;
     }
 
     @Override

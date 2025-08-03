@@ -1,6 +1,6 @@
 package com.github.darksonic300.rosyos_pyromancy.block.entity;
 
-import com.github.darksonic300.rosyos_pyromancy.RosyoPyromancy;
+import com.github.darksonic300.rosyos_pyromancy.RosyosPyromancy;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,12 +30,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class PrecisionBurnerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeCraftingHolder, StackedContentsCompatible {
-    private static final int FUEL_SLOT = 0;
-    private static final int[] INGREDIENT_INPUT_SLOTS = new int[]{1,2};
-    private static final int INPUT_SLOT = 3;
-    private static final int OUTPUT_SLOT = 4;
+    public static final int FUEL_SLOT = 0;
+    public static final int[] INGREDIENT_INPUT_SLOTS = new int[]{1,2};
+    public static final int INPUT_SLOT = 3;
+    public static final int OUTPUT_SLOT = 4;
 
-    private static final int SIZE = 5;
+    public static final int SIZE = 5;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private int litTime;
@@ -89,13 +89,13 @@ public class PrecisionBurnerBlockEntity extends BaseContainerBlockEntity impleme
     };
 
     private final Object2IntOpenHashMap<ResourceLocation> recipesUsed = new Object2IntOpenHashMap<>();
-    private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> quickCheck;
+    //private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> quickCheck;
 
 
     public PrecisionBurnerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
-        this.recipeType = recipeType;
-        this.quickCheck = RecipeManager.createCheck((RecipeType<AbstractCookingRecipe>) recipeType);
+        //this.recipeType = recipeType;
+        //this.quickCheck = RecipeManager.createCheck((RecipeType<AbstractCookingRecipe>) recipeType);
     }
 
     @Override
@@ -120,7 +120,7 @@ public class PrecisionBurnerBlockEntity extends BaseContainerBlockEntity impleme
 
     @Override
     protected Component getDefaultName() {
-        return Component.translatable("container." + RosyoPyromancy.MODID + ".precision_burner");
+        return Component.translatable("container." + RosyosPyromancy.MODID + ".precision_burner");
     }
 
     @Override

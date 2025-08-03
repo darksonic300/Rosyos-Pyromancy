@@ -1,32 +1,44 @@
 package com.github.darksonic300.rosyos_pyromancy.item.wand;
 
+import com.github.darksonic300.rosyos_pyromancy.item.PyroItems;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Properties;
 import java.util.function.Predicate;
 
-public class AbstractWandItem extends ProjectileWeaponItem {
+public abstract class AbstractWandItem extends ProjectileWeaponItem {
     public AbstractWandItem(Properties properties) {
         super(properties);
     }
 
     @Override
-    public Predicate<ItemStack> getAllSupportedProjectiles() {
-        return null;
-    }
-
-    @Override
-    public int getDefaultProjectileRange() {
-        return 0;
-    }
-
-    @Override
     protected void shootProjectile(LivingEntity shooter, Projectile projectile, int index, float velocity, float inaccuracy, float angle, @Nullable LivingEntity target) {
+        projectile.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot() + angle, 0.0F, velocity, inaccuracy);
+    }
 
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack itemstack = player.getItemInHand(hand);
+        boolean flag = !player.getInventory().items.stream().anyMatch(itemStack -> itemStack.is(PyroItems.LIT_ASHES.asItem()));
+
+        InteractionResultHolder<ItemStack> ret = net.neoforged.neoforge.event.EventHooks.onArrowNock(itemstack, level, player, hand, flag);
+        if (ret != null) return ret;
+
+        if (!player.hasInfiniteMaterials() && !flag) {
+            return InteractionResultHolder.fail(itemstack);
+        } else {
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(itemstack);
+        }
     }
 }

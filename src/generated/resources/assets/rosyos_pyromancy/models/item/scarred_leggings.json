@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rosyos_pyromancy:item/scarred_leggings"
+  }
+}

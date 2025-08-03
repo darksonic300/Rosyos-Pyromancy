@@ -1,3 +1,9 @@
-// 1.21.1	2025-08-02T22:43:30.5660547	Item Models: rosyos_pyromancy
+// 1.21.1	2025-08-03T18:42:02.222553	Item Models: rosyos_pyromancy
 71c86c7dbb66f272d2801d08ed99fd594b81b6e4 assets/rosyos_pyromancy/models/item/burnt_remains.json
 51ade555a18caa5585c70e8f649a3d8c5ef44c84 assets/rosyos_pyromancy/models/item/lit_ashes.json
+5c183cfa6df586e9e635a0c2121dea65eb6fbc22 assets/rosyos_pyromancy/models/item/scarred_boots.json
+c90d41bbcb1a3f35212e1c09d3125dfd2151dccc assets/rosyos_pyromancy/models/item/scarred_chestplate.json
+e828ded87848ac3816c0b65eca3213c46b221cdd assets/rosyos_pyromancy/models/item/scarred_helmet.json
+81fe70d8b6d72689c22d6fbabc2fba3961298ca3 assets/rosyos_pyromancy/models/item/scarred_leggings.json
+f22181049e06964b98f132ffb11d70b3d15ee90f assets/rosyos_pyromancy/models/item/sparking_blade.json
+af2fed7d59c3ac643067a1197844c6a13ec86257 assets/rosyos_pyromancy/models/item/sparking_wand.json
