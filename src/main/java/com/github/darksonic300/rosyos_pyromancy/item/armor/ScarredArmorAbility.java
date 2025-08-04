@@ -25,7 +25,7 @@ public class ScarredArmorAbility {
 
         if(new Random().nextInt(10) < 3) {
             attacker.igniteForSeconds(armorSetMultiplier * 3);
-            attacker.knockback(armorSetMultiplier * 0.3, attacker.getX() + entity.getX(), attacker.getZ() + entity.getZ());
+            attacker.knockback(armorSetMultiplier * 0.3, entity.getX() - attacker.getX(), entity.getZ() - attacker.getZ());
         }
     }
 }
