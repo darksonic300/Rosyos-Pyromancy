@@ -9,11 +9,11 @@ import java.util.List;
 public record BurningRecipeInput(List<ItemStack> inputs, ItemStack item) implements RecipeInput {
     @Override
     public ItemStack getItem(int index) {
-        return index > this.size() - 1 ? item : this.inputs.get(index);
+        return index >= this.size() ? item : this.inputs.get(index);
     }
 
     @Override
     public int size() {
-        return this.inputs.size() + 1;
+        return 3;
     }
 }

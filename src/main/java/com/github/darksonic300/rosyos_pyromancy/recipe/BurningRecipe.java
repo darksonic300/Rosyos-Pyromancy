@@ -76,7 +76,11 @@ public class BurningRecipe implements Recipe<BurningRecipeInput> {
         return ingredient.test(input.getItem(0))
                 ^ ingredient.test(input.getItem(1));
     }
-    
+
+    public int getProcessingTime() {
+        return this.processingTime;
+    }
+
     public static class Serializer implements RecipeSerializer<BurningRecipe> {
 
         private final MapCodec<BurningRecipe> codec;

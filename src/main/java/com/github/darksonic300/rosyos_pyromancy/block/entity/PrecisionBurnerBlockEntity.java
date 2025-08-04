@@ -1,15 +1,22 @@
 package com.github.darksonic300.rosyos_pyromancy.block.entity;
 
 import com.github.darksonic300.rosyos_pyromancy.RosyosPyromancy;
+import com.github.darksonic300.rosyos_pyromancy.block.PrecisionBurnerBlock;
+import com.github.darksonic300.rosyos_pyromancy.entity.PyroBlockEntityTypes;
+import com.github.darksonic300.rosyos_pyromancy.recipe.BurningRecipe;
+import com.github.darksonic300.rosyos_pyromancy.recipe.BurningRecipeInput;
+import com.github.darksonic300.rosyos_pyromancy.recipe.PyroRecipeTypes;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.StackedContents;
@@ -18,11 +25,8 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -42,6 +46,10 @@ public class PrecisionBurnerBlockEntity extends BaseContainerBlockEntity impleme
     private int litDuration;
     private int heatingProgress;
     private int heatingTotalTime;
+    private boolean heating;
+
+    private final Object2IntOpenHashMap<ResourceLocation> recipesUsed = new Object2IntOpenHashMap<>();
+    private final RecipeManager.CachedCheck<BurningRecipeInput, BurningRecipe> quickCheck;
 
     protected final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -88,14 +96,13 @@ public class PrecisionBurnerBlockEntity extends BaseContainerBlockEntity impleme
         }
     };
 
-    private final Object2IntOpenHashMap<ResourceLocation> recipesUsed = new Object2IntOpenHashMap<>();
-    //private final RecipeManager.CachedCheck<SingleRecipeInput, ? extends AbstractCookingRecipe> quickCheck;
-
+    public PrecisionBurnerBlockEntity(BlockPos pPos, BlockState pBlockState) {
+        this(PyroBlockEntityTypes.PRECISION_BURNER.get(), pPos, pBlockState);
+    }
 
     public PrecisionBurnerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
-        //this.recipeType = recipeType;
-        //this.quickCheck = RecipeManager.createCheck((RecipeType<AbstractCookingRecipe>) recipeType);
+        this.quickCheck = RecipeManager.createCheck(PyroRecipeTypes.BURNING.get());
     }
 
     @Override
@@ -148,8 +155,11 @@ public class PrecisionBurnerBlockEntity extends BaseContainerBlockEntity impleme
     }
 
     @Override
-    public void setRecipeUsed(@Nullable RecipeHolder<?> recipe) {
-
+    public void setRecipeUsed(@Nullable RecipeHolder<?> recipeHolder) {
+        if (recipeHolder != null) {
+            ResourceLocation location = recipeHolder.id();
+            this.recipesUsed.addTo(location, 1);
+        }
     }
 
     @Override
@@ -159,6 +169,9 @@ public class PrecisionBurnerBlockEntity extends BaseContainerBlockEntity impleme
 
     @Override
     public void fillStackedContents(StackedContents contents) {
+        for (ItemStack itemstack : this.items) {
+            contents.accountStack(itemstack);
+        }
     }
 
     @Override
@@ -182,7 +195,114 @@ public class PrecisionBurnerBlockEntity extends BaseContainerBlockEntity impleme
         tag.put("RecipesUsed", compoundtag);
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, PrecisionBurnerBlockEntity burnerBlockEntity) {
+    public NonNullList<ItemStack> getSideIngredients() {
+        return NonNullList.of(ItemStack.EMPTY, items.get(1), items.get(2));
+    }
 
+    public ItemStack getMainIngredient() {
+        return items.get(INPUT_SLOT);
+    }
+
+    public NonNullList<ItemStack> getAllIngredients() {
+        var list = NonNullList.of(ItemStack.EMPTY, this.getMainIngredient());
+        list.addAll(this.getSideIngredients());
+        return list;
+    }
+
+    public ItemStack getFuel() {
+        return items.getFirst();
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, PrecisionBurnerBlockEntity blockEntity) {
+        boolean changed = false;
+
+        RecipeHolder<BurningRecipe> recipeHolder = blockEntity.quickCheck.getRecipeFor(new BurningRecipeInput(blockEntity.getSideIngredients(), blockEntity.getMainIngredient()), level).orElse(null);
+        int i = blockEntity.getMaxStackSize();
+        boolean isCharging = false;
+
+        if (blockEntity.canBurn(level.registryAccess(), recipeHolder, blockEntity.items, i, blockEntity)) {
+            changed = true;
+            ++blockEntity.heatingProgress;
+            isCharging = true;
+            if (blockEntity.heatingProgress == blockEntity.heatingTotalTime) {
+                blockEntity.heatingProgress = 0;
+                blockEntity.heatingTotalTime = getTotalProcessingTime(level, blockEntity);
+                if (blockEntity.burn(level.registryAccess(), recipeHolder, blockEntity.items, i, blockEntity)) {
+                    blockEntity.setRecipeUsed(recipeHolder);
+                }
+                isCharging = false;
+                blockEntity.heating = true;
+            }
+        } else {
+            blockEntity.heatingProgress = 0;
+        }
+
+        if (state.getValue(PrecisionBurnerBlock.CHARGING) != isCharging) {
+            changed = true;
+            state = state.setValue(PrecisionBurnerBlock.CHARGING, isCharging);
+            level.setBlock(pos, state, 1 | 2);
+        }
+
+        if (state.getValue(PrecisionBurnerBlock.BURNING) != blockEntity.heating) {
+            changed = true;
+            state = state.setValue(PrecisionBurnerBlock.BURNING, blockEntity.heating);
+            level.setBlock(pos, state, 1 | 2);
+        }
+
+        if (changed) {
+            setChanged(level, pos, state);
+        }
+    }
+
+    private static boolean canBurn(RegistryAccess registryAccess, RecipeHolder<BurningRecipe> recipe, NonNullList<ItemStack> inventory, int maxStackSize, PrecisionBurnerBlockEntity burnerBlockEntity) {
+        ItemStack left = inventory.getFirst();
+        ItemStack right = inventory.get(1);
+        ItemStack middle = inventory.get(2);
+        if (!left.isEmpty() && !middle.isEmpty() && !right.isEmpty() && recipe != null) {
+            ItemStack itemstack = recipe.value().assemble(new BurningRecipeInput(burnerBlockEntity.getSideIngredients(), burnerBlockEntity.getMainIngredient()), registryAccess);
+            if (itemstack.isEmpty()) {
+                return false;
+            } else {
+                ItemStack inResultSlot = inventory.get(OUTPUT_SLOT);
+                if (inResultSlot.isEmpty()) {
+                    return true;
+                } else if (!ItemStack.isSameItemSameComponents(inResultSlot, itemstack)) {
+                    return false;
+                } else {
+                    // Neo fix: make furnace respect stack sizes in furnace recipes
+                    return inResultSlot.getCount() + itemstack.getCount() <= maxStackSize && inResultSlot.getCount() + itemstack.getCount() <= inResultSlot.getMaxStackSize() || inResultSlot.getCount() + itemstack.getCount() <= itemstack.getMaxStackSize(); // Neo fix: make furnace respect stack sizes in furnace recipes
+                }
+            }
+        } else {
+            return false;
+        }
+    }
+
+    private static boolean burn(RegistryAccess registryAccess, RecipeHolder<BurningRecipe> recipe, NonNullList<ItemStack> inventory, int maxStackSize, PrecisionBurnerBlockEntity burnerBlockEntity) {
+        if (recipe != null && canBurn(registryAccess, recipe, inventory, maxStackSize, burnerBlockEntity)) {
+            ItemStack itemstack = inventory.get(0);
+            ItemStack itemstack1 = recipe.value().assemble(new BurningRecipeInput(burnerBlockEntity.getSideIngredients(), burnerBlockEntity.getMainIngredient()), registryAccess);
+            ItemStack itemstack2 = inventory.get(2);
+            if (itemstack2.isEmpty()) {
+                inventory.set(2, itemstack1.copy());
+            } else if (ItemStack.isSameItemSameComponents(itemstack2, itemstack1)) {
+                itemstack2.grow(itemstack1.getCount());
+            }
+
+            itemstack.shrink(1);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+
+    private static int getTotalProcessingTime(Level level, PrecisionBurnerBlockEntity blockEntity) {
+        return blockEntity.quickCheck.getRecipeFor(new BurningRecipeInput(blockEntity.getSideIngredients(), blockEntity.getMainIngredient()), level).map(recipeHolder -> recipeHolder.value().getProcessingTime()).orElse(200);
+    }
+
+    public void drops() {
+        if(this.level != null)
+            Containers.dropContents(this.level, this.worldPosition, this.items);
     }
 }
