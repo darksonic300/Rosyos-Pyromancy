@@ -32,7 +32,7 @@ public class PyroCommonGameEvents extends AbstractPyroEvents {
                     entity.getX(),
                     entity.getY(),
                     entity.getZ(),
-                    new ItemStack(PyroItems.BURNT_REMAINS.asItem(), new Random().nextInt(3))
+                    new ItemStack(PyroItems.BURNT_REMAINS.asItem(), new Random().nextInt(2))
             ));
         }
     }
