@@ -7,6 +7,13 @@ import java.util.Random;
 
 public class ScarredArmorAbility {
 
+    /**
+     * Checking how many pieces of specific armor the entity is wearing.
+     * Wearing only one equals to wearing none.
+     *
+     * @param entity Entity wearing the armor
+     * @return Multiplier of Ability effectiveness
+     */
     public static float getArmorSetMultiplier(LivingEntity entity) {
         float armorSetMultiplier = 0.0F;
         for (var slot : entity.getArmorSlots()) {
